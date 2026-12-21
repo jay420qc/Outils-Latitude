@@ -1,0 +1,7 @@
+{
+  "uuid": "ressources-latitude@local",
+  "name": "Ressources Latitude",
+  "description": "Charge du processeur, mémoire et température du CPU dans la barre Cinnamon.",
+  "icon": "utilities-system-monitor",
+  "max-instances": 1
+}
