@@ -1,60 +1,68 @@
 # Outils Latitude
 
-Outils Latitude pour Linux Mint avec Cinnamon
+Outils Latitude pour Parrot OS et Linux Mint
 
-1. Décompresse cette archive.
-2. Ouvre un terminal dans le dossier Outils-Latitude.
-3. Lance la commande suivante pour installer l’application et l’applet.
+L’application utilise GTK 3. Elle est conçue pour les bureaux de Parrot OS,
+notamment MATE, KDE Plasma et XFCE. L’applet de la barre reste réservé à Cinnamon.
 
-   bash installer.sh --avec-applet
+Installation
+------------
+Décompresse le projet ou télécharge le dépôt avec « Code > Download ZIP ».
+Dans un terminal ouvert dans le dossier contenant installer.sh, installe
+les dépendances nécessaires si elles ne sont pas déjà présentes.
 
-L’installation se fait dans ton compte utilisateur. Outils Latitude apparaît
-dans le menu Cinnamon. L’applet Ressources Latitude apparaît dans la barre.
+  sudo apt update
+  sudo apt install python3-gi gir1.2-gtk-3.0
 
-Si IA Latitude est lancé depuis son SSD, l’applet affiche aussi le débit
-de stockage attribué à l’IA. Les flèches ↓ et ↑ indiquent respectivement la
-lecture et l’écriture. Le débit peut rester à zéro quand le modèle est en RAM.
-Le modèle d’IA et son lanceur SSD sont distribués séparément.
+Puis lance
 
-Le débit SSD correspond aux lectures et écritures du disque externe entier.
-Les flèches ↓ et ↑ indiquent la lecture et l’écriture en Mio/s. Le débit IA
-mesure séparément les entrées-sorties attribuées à l’instance Ollama.
+  bash installer.sh
 
-Clique sur les chiffres dans la barre pour ouvrir les réglages de couleur.
-Active « Utiliser une couleur personnalisée », puis choisis la couleur du
-texte. Désactive cette option pour retrouver la couleur de ton thème.
+Outils Latitude apparaît dans le menu des applications. L’installation se fait
+dans ton compte utilisateur. Sous Cinnamon, ajoute --avec-applet pour activer
+également l’applet de la barre.
+
+Taille de la fenêtre
+-------------------
+Redimensionne la fenêtre en tirant ses bords ou ses coins. Le menu
+« Taille de fenêtre » propose les tailles Compacte, Normale, Grande et
+Plein écran. Pour quitter le plein écran, utilise le raccourci de ton bureau
+(généralement F11 selon le gestionnaire) ou sélectionne une autre taille.
+Les onglets et leur contenu peuvent défiler lorsque la place manque.
+
+Fonctions
+---------
+Le moniteur affiche CPU, mémoire, températures et ventilateurs selon les
+capteurs exposés par Linux. Le contrôle manuel du ventilateur nécessite un
+pilote Dell compatible et une autorisation administrateur.
 
 L’onglet Doublons compare le contenu des fichiers dans le dossier choisi.
-Déplie un groupe pour choisir les copies à mettre à la corbeille.
-Une copie de chaque groupe reste dans le dossier. Pour récupérer l’espace,
-vide la corbeille après avoir vérifié son contenu.
+Une copie de chaque groupe reste dans le dossier. Vérifie la corbeille avant
+de la vider. Le nettoyage des paquets demande une confirmation dans le terminal.
 
-L’onglet Test USB mesure les vitesses d’un volume USB monté en écrivant
-et en relisant un fichier temporaire. Le fichier est supprimé à la fin
-du test.
+Le test USB utilise un fichier temporaire sur le volume monté et le supprime
+à la fin du test.
 
-L’onglet Capture enregistre des captures PNG et des vidéos WebM sous X11.
-Les images et les vidéos sont rangées dans les dossiers personnels Images
-et Vidéos, chacun dans un sous-dossier Captures Latitude.
+Capture PNG et vidéo WebM intégrées nécessitent une session X11. Sous Wayland,
+ces fonctions ne sont pas disponibles. Pour la vidéo, installe au besoin
 
-Les raccourcis par défaut sont Super + F10 pour une image et Super + F9
-pour démarrer ou arrêter une vidéo. Super est la touche avec le logo
-Windows. Si une combinaison est occupée, l’onglet indique celle qui a été
-attribuée. Choisis la durée dans l’onglet Capture avant de lancer une vidéo
-au clavier.
+  sudo apt install gstreamer1.0-tools gstreamer1.0-plugins-good gstreamer1.0-x
 
-Si la vidéo nécessite des paquets supplémentaires sous Linux Mint :
+Les raccourcis globaux sont configurés automatiquement sous Cinnamon. Sur un
+autre bureau, tu peux les créer dans les paramètres de raccourcis du bureau
+avec les commandes suivantes, en adaptant le chemin si XDG_DATA_HOME est défini
 
-   sudo apt install gstreamer1.0-tools gstreamer1.0-plugins-good
+  /usr/bin/python3 ~/.local/share/outils-latitude/outils.py --capture-ecran
+  /usr/bin/python3 ~/.local/share/outils-latitude/outils.py --filmer
 
-L’onglet Performances affiche le CPU et la RAM estimée des applications
-reconnues. Utilise le filtre pour repérer les applications en arrière-plan,
-puis confirme la fermeture de celle que tu as choisie. La détection des
-fenêtres sous X11 utilise gir1.2-wnck-3.0.
+Pour la détection des fenêtres dans Performances sous X11, installe au besoin
 
-Pour installer seulement l’application, lance bash installer.sh.
+  sudo apt install gir1.2-wnck-3.0
 
-Testé sur Linux Mint 22.3 avec Cinnamon. Le moniteur dépend des capteurs que
-Linux expose. Le contrôle du ventilateur utilise un pilote Dell compatible
-et demande une autorisation administrateur. La suppression des paquets
-orphelins utilise APT et demande une confirmation dans le terminal.
+L’applet Ressources Latitude nécessite Cinnamon. Le débit IA et SSD dépend
+des périphériques et processus présents. Le modèle d’IA est distribué séparément.
+
+Validation
+----------
+La syntaxe Python et celle de l’installateur ont été vérifiées. Le fonctionnement
+sur une installation réelle de Parrot OS reste à confirmer.
