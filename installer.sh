@@ -71,7 +71,11 @@ fi
 if ! /usr/bin/python3 -c 'import gi; gi.require_version("Wnck", "3.0")' 2>/dev/null; then
     printf '%s\n' 'La fermeture des applications requiert gir1.2-wnck-3.0.'
 fi
-printf '%s\n' 'Outils Latitude est disponible dans le menu Cinnamon.'
+printf '%s\n' 'Outils Latitude est disponible dans le menu des applications.'
 if [ "${1:-}" = "--avec-applet" ]; then
+    if [ "${XDG_CURRENT_DESKTOP:-}" != "X-Cinnamon" ] && [ "${XDG_CURRENT_DESKTOP:-}" != "Cinnamon" ]; then
+        printf "%s\n" "L’applet nécessite Cinnamon." >&2
+        exit 1
+    fi
     sh "$source_dir/installer-applet.sh"
 fi
