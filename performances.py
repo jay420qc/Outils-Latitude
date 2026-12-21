@@ -224,7 +224,7 @@ class PerformancePanel(Gtk.Box):
 
         self.status = Gtk.Label(xalign=0, wrap=True)
         self.status.set_text("Choisis une application que tu n’utilises plus." if self.screen else
-                             "La fermeture guidée requiert Cinnamon sous X11 et la bibliothèque Wnck.")
+                             "La fermeture guidée requiert X11 et la bibliothèque Wnck.")
         self.pack_start(self.status, False, False, 0)
         self.close_button = Gtk.Button(label="Fermer l’application sélectionnée")
         self.close_button.connect("clicked", self.close_selected)
