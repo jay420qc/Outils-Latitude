@@ -4,7 +4,8 @@ import sys
 
 import gi
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gio, Gtk
+gi.require_version("Gdk", "3.0")
+from gi.repository import Gdk, Gio, Gtk
 
 from capture import CapturePanel, RECORD, SCREENSHOT, ScreenCapture
 from moniteur import MonitorPanel
@@ -13,10 +14,38 @@ from performances import PerformancePanel
 from stockage import DuplicatesPanel, UsbPanel
 
 
+def screen_workarea(window=None):
+    """Dimensions utilisables sur le moniteur courant."""
+    display = Gdk.Display.get_default()
+    if display is None:
+        return None
+    monitor = None
+    if window is not None and window.get_window() is not None:
+        monitor = display.get_monitor_at_window(window.get_window())
+    if monitor is None:
+        monitor = display.get_primary_monitor()
+    if monitor is None and display.get_n_monitors():
+        monitor = display.get_monitor(0)
+    return monitor.get_workarea() if monitor is not None else None
+
+
+def available_size(window=None):
+    area = screen_workarea(window)
+    if area is None:
+        return 760, 500
+    return max(1, area.width - 32), max(1, area.height - 72)
+
+
+def fitted_size(width, height, window=None):
+    available_width, available_height = available_size(window)
+    return min(width, available_width), min(height, available_height)
+
+
 class ToolsWindow(Gtk.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title="Outils Latitude")
-        self.set_default_size(820, 590)
+        self.set_default_size(*fitted_size(820, 590))
+        self.set_position(Gtk.WindowPosition.CENTER)
         self.set_resizable(True)
         self.floating = None
 
@@ -29,7 +58,7 @@ class ToolsWindow(Gtk.ApplicationWindow):
         toolbar.pack_end(self.float_button, False, False, 0)
         self.size_choice = Gtk.ComboBoxText()
         self.size_choice.append_text("Taille de fenêtre")
-        for label in ("Compacte", "Normale", "Grande", "Plein écran"):
+        for label in ("Compacte", "Normale", "Grande", "Plein écran", "Adapter à l’écran"):
             self.size_choice.append_text(label)
         self.size_choice.set_active(0)
         self.size_choice.connect("changed", self.change_size)
@@ -71,11 +100,18 @@ class ToolsWindow(Gtk.ApplicationWindow):
         selected = choice.get_active()
         if selected == 4:
             self.fullscreen()
+        elif selected == 5:
+            self.unfullscreen()
+            self.unmaximize()
+            self.resize(*available_size(self))
+            area = screen_workarea(self)
+            if area is not None:
+                self.move(area.x + 16, area.y + 32)
         elif selected in (1, 2, 3):
             self.unfullscreen()
             self.unmaximize()
             width, height = {1: (640, 480), 2: (820, 590), 3: (1100, 760)}[selected]
-            self.resize(width, height)
+            self.resize(*fitted_size(width, height, self))
         choice.set_active(0)
 
     def toggle_monitor(self, *_):
@@ -88,7 +124,7 @@ class ToolsWindow(Gtk.ApplicationWindow):
             transient_for=self,
             destroy_with_parent=True,
         )
-        self.floating.set_default_size(340, 420)
+        self.floating.set_default_size(*fitted_size(340, 420, self))
         self.floating.set_resizable(True)
         self.floating.connect("delete-event", self.attach_monitor)
         self.monitor_page.remove(self.monitor)
