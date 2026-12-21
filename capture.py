@@ -1,4 +1,4 @@
-"""Captures PNG, enregistrements WebM et raccourcis globaux Cinnamon."""
+"""Captures PNG, enregistrements WebM et raccourcis Cinnamon."""
 from datetime import datetime
 import json
 import os
@@ -59,6 +59,9 @@ def normalized_key(accelerator):
 
 
 def install_shortcuts(script):
+    if "CINNAMON" not in os.environ.get("XDG_CURRENT_DESKTOP", "").upper().split(":"):
+        print("Configure les raccourcis dans les réglages de ton bureau si nécessaire.")
+        return
     settings = key_settings()
     if settings is None:
         print("Les raccourcis globaux sont disponibles dans une session Cinnamon.")
@@ -157,7 +160,7 @@ def timestamp():
 def x11_root():
     display = Gdk.Display.get_default()
     if display is None or display.__gtype__.name != "GdkX11Display":
-        raise RuntimeError("La capture requiert une session Cinnamon sous X11.")
+        raise RuntimeError("La capture intégrée requiert une session X11.")
     root = Gdk.get_default_root_window()
     if root is None:
         raise RuntimeError("L’écran principal est indisponible.")
