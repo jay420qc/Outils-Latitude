@@ -1,0 +1,17 @@
+{
+  "appearance": {
+    "type": "header",
+    "description": "Apparence du texte"
+  },
+  "customize-color": {
+    "type": "switch",
+    "default": false,
+    "description": "Utiliser une couleur personnalisée"
+  },
+  "text-color": {
+    "type": "colorchooser",
+    "default": "#67E8F9",
+    "description": "Couleur du texte",
+    "dependency": "customize-color"
+  }
+}
