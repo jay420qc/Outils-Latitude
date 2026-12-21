@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Outils Latitude, une application Cinnamon pour le système et le stockage."""
+"""Outils Latitude, une application GTK pour le système et le stockage."""
 import sys
 
 import gi
@@ -17,16 +17,34 @@ class ToolsWindow(Gtk.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title="Outils Latitude")
         self.set_default_size(820, 590)
+        self.set_resizable(True)
         self.floating = None
 
-        header = Gtk.HeaderBar(title="Outils Latitude", show_close_button=True)
-        self.set_titlebar(header)
+        layout = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        self.add(layout)
+        toolbar = Gtk.Box(spacing=8, margin=6)
+        layout.pack_start(toolbar, False, False, 0)
         self.float_button = Gtk.Button(label="Détacher le moniteur")
         self.float_button.connect("clicked", self.toggle_monitor)
-        header.pack_end(self.float_button)
+        toolbar.pack_end(self.float_button, False, False, 0)
+        self.size_choice = Gtk.ComboBoxText()
+        self.size_choice.append_text("Taille de fenêtre")
+        for label in ("Compacte", "Normale", "Grande", "Plein écran"):
+            self.size_choice.append_text(label)
+        self.size_choice.set_active(0)
+        self.size_choice.connect("changed", self.change_size)
+        toolbar.pack_start(self.size_choice, False, False, 0)
 
         notebook = Gtk.Notebook()
-        self.add(notebook)
+        notebook.set_scrollable(True)
+        layout.pack_start(notebook, True, True, 0)
+
+        def add_page(widget, label):
+            scroll = Gtk.ScrolledWindow()
+            scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
+            scroll.add(widget)
+            notebook.append_page(scroll, Gtk.Label(label=label))
+
         self.monitor_page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.monitor = MonitorPanel()
         self.monitor_page.pack_start(self.monitor, False, False, 0)
@@ -36,18 +54,29 @@ class ToolsWindow(Gtk.ApplicationWindow):
             no_show_all=True,
         )
         self.monitor_page.pack_start(self.detached_message, True, True, 0)
-        notebook.append_page(self.monitor_page, Gtk.Label(label="Moniteur de ressources"))
+        add_page(self.monitor_page, "Moniteur de ressources")
         self.cleaner = CleanerPanel()
-        notebook.append_page(self.cleaner, Gtk.Label(label="Nettoyeur de disque"))
+        add_page(self.cleaner, "Nettoyeur de disque")
         self.duplicates = DuplicatesPanel()
-        notebook.append_page(self.duplicates, Gtk.Label(label="Doublons"))
+        add_page(self.duplicates, "Doublons")
         self.usb = UsbPanel()
-        notebook.append_page(self.usb, Gtk.Label(label="Test USB"))
+        add_page(self.usb, "Test USB")
         self.capture_panel = CapturePanel(app.screen_capture)
-        notebook.append_page(self.capture_panel, Gtk.Label(label="Capture"))
+        add_page(self.capture_panel, "Capture")
         self.performance = PerformancePanel()
-        notebook.append_page(self.performance, Gtk.Label(label="Performances"))
+        add_page(self.performance, "Performances")
         self.notebook = notebook
+
+    def change_size(self, choice):
+        selected = choice.get_active()
+        if selected == 4:
+            self.fullscreen()
+        elif selected in (1, 2, 3):
+            self.unfullscreen()
+            self.unmaximize()
+            width, height = {1: (640, 480), 2: (820, 590), 3: (1100, 760)}[selected]
+            self.resize(width, height)
+        choice.set_active(0)
 
     def toggle_monitor(self, *_):
         if self.floating is not None:
@@ -59,10 +88,14 @@ class ToolsWindow(Gtk.ApplicationWindow):
             transient_for=self,
             destroy_with_parent=True,
         )
-        self.floating.set_default_size(340, -1)
+        self.floating.set_default_size(340, 420)
+        self.floating.set_resizable(True)
         self.floating.connect("delete-event", self.attach_monitor)
         self.monitor_page.remove(self.monitor)
-        self.floating.add(self.monitor)
+        scroll = Gtk.ScrolledWindow()
+        scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
+        scroll.add(self.monitor)
+        self.floating.add(scroll)
         self.monitor.set_floating(True)
         self.detached_message.show()
         self.float_button.set_label("Rattacher le moniteur")
@@ -71,7 +104,7 @@ class ToolsWindow(Gtk.ApplicationWindow):
 
     def attach_monitor(self, *_):
         window = self.floating
-        window.remove(self.monitor)
+        self.monitor.get_parent().remove(self.monitor)
         self.monitor_page.pack_start(self.monitor, False, False, 0)
         self.monitor.set_floating(False)
         self.detached_message.hide()
